@@ -1,0 +1,38 @@
+// Builds the new dream intro and patches it into a copy of the jar from the Superior pack.
+// The pack jar's own source isn't in this repo, so only the backdrop is replaced:
+// the intro's text, boxes and timing stay exactly as they are in pack/superior_story.jar.
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+group = 'com.mugloved.superiorstory'
+version = 'dream'
+base { archivesName = 'dream-classes' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.20'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar.finalizedBy('reobfJar')
+
+def packJar = file('pack/superior_story.jar')
+
+tasks.register('patchedJar', Zip) {
+    dependsOn 'reobfJar'
+    archiveFileName = 'superior_story-dream.jar'
+    destinationDirectory = layout.buildDirectory.dir('patched')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE   // the first copy of a path wins
+    from(zipTree(packJar)) { include 'META-INF/**' }
+    from(zipTree(jar.archiveFile)) { include 'com/**' }  // the new backdrop (reobfuscated)
+    from('overrides')                                    // drone, hand-off pluck, sound tables
+    from(zipTree(packJar))                               // everything else, untouched
+}
