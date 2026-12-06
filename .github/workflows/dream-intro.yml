@@ -23,6 +23,16 @@ jobs:
       - name: Build the patched pack jar
         run: ./gradlew -p dream-intro patchedJar
 
+      - name: Check the patched jar
+        run: |
+          J=dream-intro/build/patched/superior_story-dream.jar
+          P=dream-intro/pack/superior_story.jar
+          echo "::notice title=entries::patched $(unzip -l $J | tail -1 | awk '{print $2}') vs pack $(unzip -l $P | tail -1 | awk '{print $2}')"
+          echo "::notice title=new files::$(unzip -l $J | grep -E 'dream/|Backdrop|dream_bed|handoff' | awk '{print $4}' | tr '\n' ' ')"
+          mkdir -p /tmp/chk && cd /tmp/chk && unzip -q -o $GITHUB_WORKSPACE/$J
+          echo "::notice title=remap check::official-name calls left: $(javap -c -p com/mugloved/superiorstory/client/dream/DreamBackdrop.class | grep -cE 'GuiGraphics\.(flush|blit|pose):|Minecraft\.getInstance:|getTextureManager:' || true); srg calls: $(javap -c -p com/mugloved/superiorstory/client/dream/DreamBackdrop.class | grep -cE 'm_[0-9]+_' || true)"
+          echo "::notice title=sounds::$(unzip -p $GITHUB_WORKSPACE/$J assets/superiorstory/sounds.json | tr -d ' \n' | head -c 400)"
+
       - uses: actions/upload-artifact@v4
         with:
           name: superior_story-dream
