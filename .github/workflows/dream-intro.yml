@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -38,3 +40,13 @@ jobs:
           name: superior_story-dream
           path: dream-intro/build/patched/superior_story-dream.jar
           if-no-files-found: error
+
+      - name: Keep a copy of the test jar on the branch
+        run: |
+          mkdir -p test-jar
+          cp dream-intro/build/patched/superior_story-dream.jar test-jar/
+          git config user.name MugLoved
+          git config user.email MugLoved@users.noreply.github.com
+          git add test-jar/superior_story-dream.jar
+          git commit -m "Test jar: superior_story-dream.jar" || exit 0
+          git push origin HEAD:${GITHUB_REF_NAME}
