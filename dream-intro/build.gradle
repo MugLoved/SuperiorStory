@@ -28,7 +28,7 @@ def packJar = file('pack/superior_story.jar')
 
 tasks.register('patchedJar', Zip) {
     dependsOn 'reobfJar'
-    archiveFileName = 'superior_story-dream.jar'
+    archiveFileName = 'superior_story.jar'
     destinationDirectory = layout.buildDirectory.dir('patched')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE   // the first copy of a path wins
     from(zipTree(packJar)) { include 'META-INF/**' }

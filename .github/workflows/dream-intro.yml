@@ -27,7 +27,7 @@ jobs:
 
       - name: Check the patched jar
         run: |
-          J=dream-intro/build/patched/superior_story-dream.jar
+          J=dream-intro/build/patched/superior_story.jar
           P=dream-intro/pack/superior_story.jar
           echo "::notice title=entries::patched $(unzip -l $J | tail -1 | awk '{print $2}') vs pack $(unzip -l $P | tail -1 | awk '{print $2}')"
           echo "::notice title=new files::$(unzip -l $J | grep -E 'dream/|Backdrop|dream_bed|handoff' | awk '{print $4}' | tr '\n' ' ')"
@@ -38,15 +38,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: superior_story-dream
-          path: dream-intro/build/patched/superior_story-dream.jar
+          path: dream-intro/build/patched/superior_story.jar
           if-no-files-found: error
 
       - name: Keep a copy of the test jar on the branch
         run: |
           mkdir -p test-jar
-          cp dream-intro/build/patched/superior_story-dream.jar test-jar/
+          cp dream-intro/build/patched/superior_story.jar test-jar/
           git config user.name MugLoved
           git config user.email MugLoved@users.noreply.github.com
-          git add test-jar/superior_story-dream.jar
-          git commit -m "Test jar: superior_story-dream.jar" || exit 0
+          git add test-jar/superior_story.jar
+          git commit -m "Test jar: superior_story.jar" || exit 0
           git push origin HEAD:${GITHUB_REF_NAME}
