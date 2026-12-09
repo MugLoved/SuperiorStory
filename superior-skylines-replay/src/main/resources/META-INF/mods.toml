@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="superior_skylines_replay"
+version="0.1.0"
+displayName="Superior Skylines Replay"
+authors="MugLoved"
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Shows the Superior Skylines distant horizon inside Replay Mod replays, using the LOD terrain already saved in the recorded singleplayer world. Read-only: the save is never changed.
+'''
+
+[[mixins]]
+config="superior_skylines_replay.mixins.json"
+
+[[dependencies.superior_skylines_replay]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.superior_skylines_replay]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.superior_skylines_replay]]
+modId="superior_skylines"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
