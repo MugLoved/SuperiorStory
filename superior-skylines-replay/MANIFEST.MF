@@ -1,4 +1,4 @@
 Manifest-Version: 1.0
 Implementation-Title: superior_skylines_replay
-Implementation-Version: 0.1.3
+Implementation-Version: 0.1.4
 MixinConfigs: superior_skylines_replay.mixins.json
