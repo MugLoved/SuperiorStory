@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="superior_skylines_replay"
-version="0.1.1"
+version="0.1.2"
 displayName="Superior Skylines Replay"
 authors="MugLoved"
 displayTest="IGNORE_ALL_VERSION"
