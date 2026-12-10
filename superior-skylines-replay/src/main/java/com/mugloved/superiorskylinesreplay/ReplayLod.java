@@ -25,8 +25,15 @@ public final class ReplayLod {
     private ReplayLod() {
     }
 
+    private static final Object NO_HANDLER = new Object();
+    private static boolean hookLogged;
+
     public static boolean replayActive() {
-        return ReplayBridge.activeHandler() != null;
+        if (!hookLogged) {
+            hookLogged = true;
+            SuperiorSkylinesReplay.LOGGER.info("[SuperiorSkylinesReplay] hooked into Skylines' renderer");
+        }
+        return ReplayBridge.active();
     }
 
     public static boolean ownsLocalStorage() {
@@ -39,9 +46,12 @@ public final class ReplayLod {
      * for that dimension.
      */
     public static Opened open(ResourceKey<Level> dimensionKey) {
-        Object handler = ReplayBridge.activeHandler();
-        if (handler == null) {
+        if (!ReplayBridge.active()) {
             return null;
+        }
+        Object handler = ReplayBridge.handler();
+        if (handler == null) {
+            handler = NO_HANDLER;
         }
         String dimensionText = String.valueOf(dimensionKey);
         if (handler == failedHandler && dimensionText.equals(failedDimension)) {
@@ -51,13 +61,20 @@ public final class ReplayLod {
             close("replay_changed");
         }
         if (engine == null) {
-            Match match = findSave(ReplayBridge.origin(handler), dimensionKey);
+            Match match = findSave(ReplayBridge.origin(handler == NO_HANDLER ? null : handler), dimensionKey);
             if (match == null) {
                 failedHandler = handler;
                 failedDimension = dimensionText;
                 return null;
             }
-            engine = new ReplayLodEngine(match.save, match.seed);
+            try {
+                engine = new ReplayLodEngine(match.save, match.seed);
+            } catch (RuntimeException | LinkageError failure) {
+                failedHandler = handler;
+                failedDimension = dimensionText;
+                SuperiorSkylinesReplay.LOGGER.warn("[SuperiorSkylinesReplay] could not start the LOD engine: {}", failure.toString());
+                return null;
+            }
             engineHandler = handler;
             SuperiorSkylinesReplay.LOGGER.info("[SuperiorSkylinesReplay] showing saved LOD terrain from save '{}' (read-only)", match.save.getFileName());
         }
@@ -70,8 +87,17 @@ public final class ReplayLod {
         }
         if (SuperiorSkylinesLocalRuntime.storage() != engine) {
             LocalRuntimeAccessor.setStorage(engine);
+            SuperiorSkylinesReplay.LOGGER.info("[SuperiorSkylinesReplay] terrain for {} ready ({})", dimensionText, identifier.getWorldId());
         }
         return new Opened(engine, identifier);
+    }
+
+    private static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
+
+    public static void logOnce(String key, String message) {
+        if (LOGGED.add(key)) {
+            SuperiorSkylinesReplay.LOGGER.info(message);
+        }
     }
 
     public record Opened(ReplayLodEngine engine, WorldIdentifier identifier) {
@@ -84,6 +110,7 @@ public final class ReplayLod {
         engineHandler = null;
         failedHandler = null;
         failedDimension = null;
+        LOGGED.clear();
         if (closing == null) {
             return;
         }

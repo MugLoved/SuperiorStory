@@ -67,8 +67,10 @@ public abstract class LodStoreMixin {
         opened.engine().getOrCreate(opened.identifier(), dimension);
         WorldEngine saved = opened.engine().getExisting(dimension, true);
         if (saved == null) {
+            ReplayLod.logOnce("world_null", "[SuperiorSkylinesReplay] saved LOD world could not be opened for " + dimension);
             return;
         }
+        ReplayLod.logOnce("attached:" + dimension, "[SuperiorSkylinesReplay] horizon attached for " + dimension);
         SuperiorSkylinesClientLodStore.shutdown();
         worldDimension = dimension;
         world = saved;
