@@ -35,6 +35,10 @@ public final class ReplayLod {
         return ReplayBridge.active();
     }
 
+    public static boolean hasEngine() {
+        return engine != null;
+    }
+
     public static boolean ownsLocalStorage() {
         return engine != null && SuperiorSkylinesLocalRuntime.storage() == engine;
     }

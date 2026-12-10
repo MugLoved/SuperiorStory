@@ -23,8 +23,10 @@ public abstract class LodStoreMixin {
     private static void superiorSkylinesReplay$ensureWorld(ResourceLocation dimension, CallbackInfoReturnable<WorldEngine> cir) {
         try {
             if (!ReplayLod.replayActive()) {
-                if (ReplayLod.ownsLocalStorage()) {
-                    SuperiorSkylinesClientLodStore.shutdown();
+                if (ReplayLod.hasEngine()) {
+                    if (ReplayLod.ownsLocalStorage()) {
+                        SuperiorSkylinesClientLodStore.shutdown();
+                    }
                     ReplayLod.close("replay_ended");
                 }
                 return;
