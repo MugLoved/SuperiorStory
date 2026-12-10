@@ -1,7 +1,6 @@
 package com.mugloved.superiorskylinesreplay;
 
 import com.alexh.superior_skylines.SuperiorSkylinesLocalRuntime;
-import com.mugloved.superiorskylinesreplay.mixin.LocalRuntimeAccessor;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -86,7 +85,7 @@ public final class ReplayLod {
             return null;
         }
         if (SuperiorSkylinesLocalRuntime.storage() != engine) {
-            LocalRuntimeAccessor.setStorage(engine);
+            setLocalStorage(engine);
             SuperiorSkylinesReplay.LOGGER.info("[SuperiorSkylinesReplay] terrain for {} ready ({})", dimensionText, identifier.getWorldId());
         }
         return new Opened(engine, identifier);
@@ -97,6 +96,21 @@ public final class ReplayLod {
     public static void logOnce(String key, String message) {
         if (LOGGED.add(key)) {
             SuperiorSkylinesReplay.LOGGER.info(message);
+        }
+    }
+
+    private static java.lang.reflect.Field storageField;
+
+    private static void setLocalStorage(com.alexh.superior_skylines.storage.SuperiorSkylinesStorageEngine value) {
+        try {
+            if (storageField == null) {
+                java.lang.reflect.Field field = SuperiorSkylinesLocalRuntime.class.getDeclaredField("storage");
+                field.setAccessible(true);
+                storageField = field;
+            }
+            storageField.set(null, value);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            SuperiorSkylinesReplay.LOGGER.warn("[SuperiorSkylinesReplay] could not hand the horizon to Skylines: {}", failure.toString());
         }
     }
 
@@ -115,7 +129,7 @@ public final class ReplayLod {
             return;
         }
         if (SuperiorSkylinesLocalRuntime.storage() == closing) {
-            LocalRuntimeAccessor.setStorage(null);
+            setLocalStorage(null);
         }
         SuperiorSkylinesReplay.LOGGER.info("[SuperiorSkylinesReplay] closing saved LOD terrain ({})", reason);
         Thread thread = new Thread(() -> {
